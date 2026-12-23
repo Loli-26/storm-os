@@ -475,7 +475,7 @@
   shell.addEventListener("touchend", (e) => {
     if (!e.changedTouches[0]) return;
     const dy = e.changedTouches[0].clientY - sy;
-    if (sy < 150 && dy > 42 && cc.style.pointerEvents !== "auto") openCc();
+    if (sy < 260 && dy > 32 && cc.style.pointerEvents !== "auto") openCc();
     else if (cc.style.pointerEvents === "auto" && dy < -45) closeCc();
   }, { passive: true });
 })();
