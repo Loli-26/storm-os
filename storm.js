@@ -414,3 +414,68 @@
     }
   }, 200);
 })();
+
+// Swipe-Down Storm Control Center (Brightness & Volume Sliders + Quick Toggles)
+(function () {
+  const shell = document.getElementById("stormShell");
+  const topBar = document.getElementById("stormTopBar");
+  if (!shell || !topBar) return;
+
+  const cc = document.createElement("section");
+  cc.id = "stormControlCenter";
+  cc.className = "win";
+  cc.style.cssText = "z-index:68;transform:translateY(-104%);background:rgba(4,9,20,0.84);backdrop-filter:blur(34px);-webkit-backdrop-filter:blur(34px);";
+  cc.innerHTML = `
+    <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <span class="badge">⚡ STORM CONTROL CENTER</span>
+      <button class="sbtn" id="closeStormCc">✕</button>
+    </header>
+    <div class="scard" style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;"><span>☀️ Display Brightness</span><span id="sccBrtVal">100%</span></div>
+      <input type="range" id="sccBrt" min="45" max="100" value="100" style="width:100%;margin:8px 0 12px;accent-color:#38bdf8;" />
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;"><span>🔊 System Volume</span><span id="sccVolVal">80%</span></div>
+      <input type="range" id="sccVol" min="0" max="100" value="80" style="width:100%;margin-top:8px;accent-color:#38bdf8;" />
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px;">
+      <button class="sbtn on sccTog" style="padding:12px;">📶 Wi-Fi • Connected</button>
+      <button class="sbtn on sccTog" style="padding:12px;">🔵 Bluetooth • On</button>
+      <button class="sbtn on sccTog" style="padding:12px;">⚡ Thunder Boost</button>
+      <button class="sbtn sccTog" style="padding:12px;">🌙 Do Not Disturb</button>
+      <button class="sbtn sccTog" id="sccFlash" style="padding:12px;">🔦 Flashlight</button>
+      <button class="sbtn" id="sccLock" style="padding:12px;">🔒 Lock Screen</button>
+    </div>
+  `;
+  shell.appendChild(cc);
+
+  const openCc = () => { cc.style.transform = "translateY(0)"; cc.style.opacity = "1"; cc.style.pointerEvents = "auto"; };
+  const closeCc = () => { cc.style.transform = "translateY(-104%)"; cc.style.opacity = "0"; cc.style.pointerEvents = "none"; };
+
+  topBar.onclick = openCc;
+  cc.querySelector("#closeStormCc").onclick = closeCc;
+  cc.querySelector("#sccLock").onclick = () => { closeCc(); document.getElementById("stormLock").style.display = "flex"; };
+
+  cc.querySelector("#sccBrt").oninput = (e) => {
+    cc.querySelector("#sccBrtVal").textContent = e.target.value + "%";
+    shell.style.filter = `brightness(${e.target.value}%)`;
+  };
+  cc.querySelector("#sccVol").oninput = (e) => {
+    cc.querySelector("#sccVolVal").textContent = e.target.value + "%";
+  };
+  cc.querySelectorAll(".sccTog").forEach((b) => {
+    b.onclick = () => {
+      b.classList.toggle("on");
+      if (b.id === "sccFlash") {
+        shell.style.boxShadow = b.classList.contains("on") ? "inset 0 0 95px rgba(186,230,253,0.45)" : "none";
+      }
+    };
+  });
+
+  let sy = 0;
+  shell.addEventListener("touchstart", (e) => { if (e.touches[0]) sy = e.touches[0].clientY; }, { passive: true });
+  shell.addEventListener("touchend", (e) => {
+    if (!e.changedTouches[0]) return;
+    const dy = e.changedTouches[0].clientY - sy;
+    if (sy < 150 && dy > 42 && cc.style.pointerEvents !== "auto") openCc();
+    else if (cc.style.pointerEvents === "auto" && dy < -45) closeCc();
+  }, { passive: true });
+})();
