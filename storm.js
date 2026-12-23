@@ -168,3 +168,144 @@
     (a.dock ? dock : grid).appendChild(b);
   });
 })();
+
+// v1.1.1 Live Open-Meteo Weather for Sterling Heights, MI + City Search & Offline Cache
+(function () {
+  let wCache = {
+    city: "Sterling Heights, MI",
+    tempF: 33,
+    feelsF: 26,
+    windMph: 9,
+    humidity: 72,
+    cond: "Partly Cloudy",
+    icon: "⛅",
+    days: [
+      { label: "Thu • Dec 24", icon: "⛅", hiF: 34, loF: 21 },
+      { label: "Fri • Dec 25", icon: "❄️", hiF: 30, loF: 19 },
+      { label: "Sat • Dec 26", icon: "☀️", hiF: 32, loF: 20 },
+      { label: "Sun • Dec 27", icon: "☁️", hiF: 35, loF: 24 },
+      { label: "Mon • Dec 28", icon: "🌨️", hiF: 31, loF: 18 }
+    ],
+    live: false
+  };
+  let unitC = false;
+
+  const wmoMap = (code) => {
+    if (code === 0) return ["Clear Sky", "☀️"];
+    if ([1, 2, 3].includes(code)) return ["Partly Cloudy", "⛅"];
+    if ([45, 48].includes(code)) return ["Foggy", "🌫️"];
+    if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return ["Rain Showers", "🌧️"];
+    if ([71, 73, 75, 77, 85, 86].includes(code)) return ["Snow Showers", "❄️"];
+    if ([95, 96, 99].includes(code)) return ["Thunderstorm", "⛈️"];
+    return ["Cloudy", "☁️"];
+  };
+
+  function syncHomeWeatherBanner() {
+    const tStr = unitC ? `${Math.round((wCache.tempF - 32) * 5 / 9)}°C` : `${Math.round(wCache.tempF)}°F`;
+    const h2 = document.querySelector("#stormHome h2");
+    const lockSub = document.querySelector("#stormLock small");
+    if (h2) h2.textContent = `Wed, Dec 23 • ${tStr}`;
+    if (lockSub) lockSub.textContent = `Wednesday, Dec 23 • ${tStr} ${wCache.city}`;
+  }
+
+  async function fetchLiveWeather(lat = 42.5803, lon = -83.0302, cityName = "Sterling Heights, MI") {
+    try {
+      const url = `https://open-meteo.com{lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=5`;
+      const res = await fetch(url);
+      if (!res.ok) return;
+      const data = await res.json();
+      const [cond, icon] = wmoMap(data.current.weather_code);
+      wCache = {
+        city: cityName,
+        tempF: Math.round(data.current.temperature_2m),
+        feelsF: Math.round(data.current.apparent_temperature),
+        windMph: Math.round(data.current.wind_speed_10m),
+        humidity: Math.round(data.current.relative_humidity_2m),
+        cond,
+        icon,
+        live: true,
+        days: data.daily.time.map((dt, i) => {
+          const [, dIcon] = wmoMap(data.daily.weather_code[i]);
+          const dObj = new Date(dt + "T12:00:00");
+          const lbl = dObj.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+          return {
+            label: lbl,
+            icon: dIcon,
+            hiF: Math.round(data.daily.temperature_2m_max[i]),
+            loF: Math.round(data.daily.temperature_2m_min[i])
+          };
+        })
+      };
+      syncHomeWeatherBanner();
+      if (document.getElementById("winTitle")?.textContent.includes("Weather")) {
+        window.renderAccurateWeatherApp();
+      }
+    } catch (_) {}
+  }
+
+  window.renderAccurateWeatherApp = function () {
+    const body = document.getElementById("winBody");
+    if (!body) return;
+    const fmt = (f) => unitC ? `${Math.round((f - 32) * 5 / 9)}°C` : `${Math.round(f)}°F`;
+
+    body.innerHTML = `
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <input id="wCityInp" placeholder="Search city (e.g. Detroit, Tokyo)..." style="flex:1;padding:9px 12px;border-radius:14px;border:1px solid rgba(56,189,248,0.35);background:rgba(255,255,255,0.08);color:#fff;">
+        <button class="sbtn on" id="wCityGo">Search</button>
+      </div>
+
+      <div class="scard" style="text-align:center;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <span class="badge">${wCache.live ? "🟢 LIVE" : "📡 CACHED"} • ${wCache.city.toUpperCase()}</span>
+          <button class="sbtn" id="wToggleUnit" style="padding:4px 10px;font-size:11px;">${unitC ? "°F" : "°C"}</button>
+        </div>
+        <div style="font-size:42px;margin:8px 0 0;">${wCache.icon}</div>
+        <h2 style="font-size:44px;margin:2px 0;">${fmt(wCache.tempF)}</h2>
+        <p style="margin:0 0 8px;color:#bae6fd;font-size:13px;">${wCache.cond} • Feels like ${fmt(wCache.feelsF)}</p>
+        <div style="display:flex;justify-content:center;gap:14px;font-size:11.5px;color:#7dd3fc;">
+          <span>💨 Wind: ${wCache.windMph} mph</span>
+          <span>💧 Humidity: ${wCache.humidity}%</span>
+        </div>
+      </div>
+
+      ${wCache.days.map((d) => `
+        <div class="row">
+          <span>${d.label}</span>
+          <strong>${d.icon} ${fmt(d.hiF)} / <span style="opacity:0.75;">${fmt(d.loF)}</span></strong>
+        </div>
+      `).join("")}
+
+      ${wCache.city !== "Sterling Heights, MI" ? `<button class="sbtn" id="wResetLocal" style="width:100%;padding:10px;margin-top:6px;">📍 Reset to Sterling Heights, MI</button>` : ""}
+    `;
+
+    body.querySelector("#wToggleUnit").onclick = () => { unitC = !unitC; syncHomeWeatherBanner(); window.renderAccurateWeatherApp(); };
+    if (body.querySelector("#wResetLocal")) {
+      body.querySelector("#wResetLocal").onclick = () => fetchLiveWeather(42.5803, -83.0302, "Sterling Heights, MI");
+    }
+    body.querySelector("#wCityGo").onclick = async () => {
+      const q = body.querySelector("#wCityInp").value.trim();
+      if (!q) return;
+      try {
+        const gRes = await fetch(`https://open-meteo.com{encodeURIComponent(q)}&count=1&language=en&format=json`);
+        const gData = await gRes.json();
+        if (gData.results && gData.results[0]) {
+          const r = gData.results[0];
+          const label = r.admin1 ? `${r.name}, ${r.admin1}` : `${r.name}, ${r.country}`;
+          fetchLiveWeather(r.latitude, r.longitude, label);
+        }
+      } catch (_) {}
+    };
+  };
+
+  // Hook into Weather app tile click and fetch live Sterling Heights weather on boot
+  const weatherTile = document.querySelectorAll("#stormGrid .app-btn")[0];
+  if (weatherTile) {
+    weatherTile.onclick = () => {
+      document.getElementById("stormWin").classList.add("open");
+      document.getElementById("winTitle").textContent = "⛈️ Weather";
+      window.renderAccurateWeatherApp();
+      fetchLiveWeather();
+    };
+  }
+  fetchLiveWeather();
+})();
