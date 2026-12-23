@@ -352,3 +352,65 @@
   applyStormVectorIcons();
   setInterval(applyStormVectorIcons, 250);
 })();
+
+// Software Update Center inside System Settings (Stable v1.0.1 & Beta v1.1.0)
+(function () {
+  let ch = "beta", curVer = "Storm OS v1.0.0";
+  const catalog = {
+    stable: { ver: "Storm OS v1.0.1", size: "142 MB", notes: "• Improves offline Service Worker sync\n• Adds live Open-Meteo caching refinements" },
+    beta: { ver: "Storm OS v1.1.0 Beta 1", size: "485 MB", notes: "• Thunder Core performance boost\n• Enhanced Storm Shell & Paw Notes responsiveness" }
+  };
+
+  window.openStormUpdate = function () {
+    const title = document.getElementById("winTitle"), body = document.getElementById("winBody");
+    title.textContent = "🔄 Software Update";
+    const rel = catalog[ch], upToDate = curVer === rel.ver;
+    body.innerHTML = `
+      <div class="scard" style="margin-bottom:10px;">
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <button class="sbtn ${ch==="stable"?"on":""}" id="suSt" style="flex:1;">🛡️ Stable</button>
+          <button class="sbtn ${ch==="beta"?"on":""}" id="suBt" style="flex:1;">🧪 Beta</button>
+        </div>
+        <small style="color:#bae6fd;">Installed: <strong>${curVer}</strong></small>
+      </div>
+      <div class="scard">
+        <span class="badge">${upToDate ? "UP TO DATE ✓" : "UPDATE AVAILABLE"}</span>
+        <h3 style="margin:8px 0 2px;">${rel.ver}</h3>
+        <small style="color:#7dd3fc;">Size: ${rel.size}</small>
+        <pre style="font-family:inherit;font-size:12px;color:#e0f2fe;white-space:pre-wrap;margin:10px 0;">${rel.notes}</pre>
+        <div id="suProg" style="display:none;margin-bottom:10px;"><small id="suTxt">Downloading 0%...</small><div class="pbar" style="width:100%;"><i id="suBar" style="width:0%;"></i></div></div>
+        ${!upToDate ? `<button class="sbtn on" id="suGo" style="width:100%;padding:11px;">⬇️ Download &amp; Install</button>` : ""}
+      </div>`;
+    body.querySelector("#suSt").onclick = () => { ch = "stable"; window.openStormUpdate(); };
+    body.querySelector("#suBt").onclick = () => { ch = "beta"; window.openStormUpdate(); };
+    const go = body.querySelector("#suGo");
+    if (go) go.onclick = () => {
+      go.style.display = "none"; body.querySelector("#suProg").style.display = "block";
+      let p = 0;
+      const tm = setInterval(() => {
+        p += 10; body.querySelector("#suBar").style.width = p + "%";
+        body.querySelector("#suTxt").textContent = p < 50 ? `Downloading ${rel.size} (${p * 2}%)...` : `Installing ${rel.ver} (${(p - 50) * 2}%)...`;
+        if (p >= 100) {
+          clearInterval(tm); curVer = rel.ver;
+          document.querySelector("#stormHome .badge").textContent = `⚡ ${curVer.toUpperCase()} • CUSTOM WEB OS`;
+          document.getElementById("stormWin").classList.remove("open");
+          document.getElementById("stormBoot").style.display = "flex";
+          setTimeout(() => { document.getElementById("stormBoot").style.display = "none"; document.getElementById("stormLock").style.display = "flex"; }, 1100);
+        }
+      }, 220);
+    };
+  };
+
+  setInterval(() => {
+    const title = document.getElementById("winTitle"), body = document.getElementById("winBody");
+    if (!title || !body || !title.textContent.includes("System")) return;
+    body.querySelectorAll(".row").forEach(r => { if (r.textContent.includes("OS Version")) r.querySelector("strong").textContent = curVer; });
+    if (!body.querySelector("#stormUpdRow")) {
+      const row = document.createElement("div");
+      row.id = "stormUpdRow"; row.className = "row";
+      row.innerHTML = `<span>🔄 Software Update<br><small style="color:#7dd3fc;">${curVer}</small></span><button class="sbtn on" id="openSuBtn">Check</button>`;
+      body.insertBefore(row, body.querySelector("#rebStorm"));
+      row.querySelector("#openSuBtn").onclick = window.openStormUpdate;
+    }
+  }, 200);
+})();
