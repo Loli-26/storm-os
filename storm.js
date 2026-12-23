@@ -309,3 +309,46 @@
   }
   fetchLiveWeather();
 })();
+
+// v1.2 Custom Storm OS Vector SVG Line-Art App Icons (Home Screen & Dock)
+(function () {
+  const ns = "http://" + "www.w3.org" + "/2000/svg";
+  const makeStormSvg = (paths) =>
+    `<svg xmlns="${ns}" width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 2px 6px rgba(2,132,199,0.55));">${paths}</svg>`;
+
+  const stormIcons = {
+    terminal: '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>',
+    notes: '<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>',
+    browser: '<circle cx="12" cy="12" r="10"/><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+    weather: '<path d="M19 16.9A5 5 0 0 0 18 7h-1.26a8 8 0 1 0-11.62 9"/><polyline points="13 11 9 17 15 17 11 23"/>',
+    "storm files": '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+    calculator: '<rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="16" x2="10" y2="16"/><line x1="14" y1="16" x2="16" y2="16"/>',
+    activity: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>'
+  };
+
+  const dockIds = ["terminal", "notes", "browser", "settings"];
+
+  function applyStormVectorIcons() {
+    document.querySelectorAll("#stormDock .app-btn").forEach((btn, i) => {
+      const tile = btn.querySelector(".tile");
+      const key = dockIds[i];
+      if (tile && stormIcons[key] && !tile.dataset.svgReady) {
+        tile.dataset.svgReady = "1";
+        tile.innerHTML = makeStormSvg(stormIcons[key]);
+      }
+    });
+
+    document.querySelectorAll("#stormGrid .app-btn").forEach((btn) => {
+      const tile = btn.querySelector(".tile");
+      const lbl = btn.querySelector("span")?.textContent?.trim().toLowerCase();
+      if (tile && lbl && stormIcons[lbl] && !tile.dataset.svgReady) {
+        tile.dataset.svgReady = "1";
+        tile.innerHTML = makeStormSvg(stormIcons[lbl]);
+      }
+    });
+  }
+
+  applyStormVectorIcons();
+  setInterval(applyStormVectorIcons, 250);
+})();
