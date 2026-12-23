@@ -11,9 +11,9 @@
   ];
 
   const notes = ["• Walk Storm 🐾", "• Storm OS v1.1 — All 8 apps fully interactive"];
-  const termLogs = ["Storm OS Kernel 1.1.0-storm (Sterling Heights, MI)", "Type 'help', 'storm', 'ls', 'weather', 'date', or 'clear'"];
+  const termLogs = ["Storm OS Kernel v1.0.0-storm (Sterling Heights, MI)", "Type 'help', 'storm', 'ls', 'weather', 'date', or 'clear'"];
   const virtualFiles = [
-    { name: "Storm_Profile.json", size: "4.2 KB", content: '{\n  "os": "Storm OS 1.1",\n  "mascot": "Storm 🐾",\n  "location": "Sterling Heights, MI"\n}' },
+    { name: "Storm_Profile.json", size: "4.2 KB", content: '{\n  "os": "Storm OS v1.0.0",\n  "mascot": "Storm 🐾",\n  "location": "Sterling Heights, MI"\n}' },
     { name: "Kernel_Notes.md", size: "2.8 KB", content: "# Storm Kernel 1.1\n- Offline Service Worker: Active\n- All 8 Web OS apps running natively." }
   ];
   let calcStr = "", webPage = "home", webQuery = "", useCelsius = false, stormTheme = "lightning";
@@ -56,7 +56,7 @@
         const cmd = raw.toLowerCase();
         if (!cmd) return;
         if (cmd === "clear") termLogs.length = 0;
-        else if (cmd === "storm") termLogs.push("$ storm", "🐾 Woof! Storm OS 1.1 Kernel running at 100%!");
+        else if (cmd === "storm") termLogs.push("$ storm", "🐾 Woof! Storm OS v1.0.0 Kernel running at 100%!");
         else if (cmd === "ls") termLogs.push("$ ls", virtualFiles.map(f => f.name).join("   "));
         else if (cmd === "weather") termLogs.push("$ weather", "Sterling Heights, MI: 34°F (1°C) • Crisp Winter Sky");
         else if (cmd === "date") termLogs.push("$ date", new Date().toString());
@@ -71,9 +71,9 @@
     } else if (id === "browser") {
       const views = {
         home: `<h3 style="margin:6px 0 4px;">⚡ Thunder Web Portal</h3><p style="margin:0;font-size:12.5px;color:#bae6fd;">Fast offline-ready Web OS browser. Tap a bookmark below or search anything.</p>`,
-        docs: `<h3 style="margin:6px 0 4px;">📘 Storm OS 1.1 Architecture</h3><p style="margin:0;font-size:12.5px;color:#bae6fd;">Built with zero external dependencies, instant offline cache, and Storm Shell CLI.</p>`,
+        docs: `<h3 style="margin:6px 0 4px;">📘 Storm OS v1.0.0 Architecture</h3><p style="margin:0;font-size:12.5px;color:#bae6fd;">Built with zero external dependencies, instant offline cache, and Storm Shell CLI.</p>`,
         news: `<h3 style="margin:6px 0 4px;">🌨️ Sterling Heights Local Briefing</h3><p style="margin:0;font-size:12.5px;color:#bae6fd;">Dec 23, 2026: 34°F and clear across Macomb County.</p>`,
-        search: `<h3 style="margin:6px 0 4px;">🔍 Thunder Search: "${webQuery}"</h3><p style="margin:0;font-size:12.5px;color:#bae6fd;">Showing instant cached results for <strong>${webQuery}</strong> on Storm OS 1.1.</p>`
+        search: `<h3 style="margin:6px 0 4px;">🔍 Thunder Search: "${webQuery}"</h3><p style="margin:0;font-size:12.5px;color:#bae6fd;">Showing instant cached results for <strong>${webQuery}</strong> on Storm OS v1.0.0.</p>`
       };
       body.innerHTML = `
         <div style="display:flex;gap:6px;margin-bottom:10px;">
@@ -123,7 +123,7 @@
       }));
       body.querySelector("#createFileBtn").onclick = () => {
         const fn = body.querySelector("#newFileName").value.trim();
-        if (fn) { virtualFiles.push({ name: fn, size: "1.1 KB", content: `Created inside Storm OS 1.1 on ${new Date().toLocaleDateString()}` }); openApp("files"); }
+        if (fn) { virtualFiles.push({ name: fn, size: "1.1 KB", content: `Created inside Storm OS v1.0.0 on ${new Date().toLocaleDateString()}` }); openApp("files"); }
       };
     } else if (id === "calc") {
       const keys = ["7","8","9","/","4","5","6","*","1","2","3","-","C","0","=","+"];
@@ -143,8 +143,8 @@
       body.querySelector("#refMonBtn").onclick = () => openApp("monitor");
     } else if (id === "settings") {
       body.innerHTML = `
-        <div class="row"><span>OS Version</span><strong>Storm OS 1.1</strong></div>
-        <div class="row"><span>Mascot &amp; Kernel</span><strong>Storm 🐾 (1.1.0-storm)</strong></div>
+        <div class="row"><span>OS Version</span><strong>Storm OS v1.0.0</strong></div>
+        <div class="row"><span>Mascot &amp; Kernel</span><strong>Storm 🐾 (v1.0.0-storm)</strong></div>
         <div class="row"><span>Offline PWA Cache</span><strong>Active ✓</strong></div>
         <div style="display:flex;gap:8px;margin-top:8px;">
           <button class="sbtn on" id="thmStorm" style="flex:1;padding:11px;">⚡ Lightning Blue</button>
