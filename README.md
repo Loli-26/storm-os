@@ -1,6 +1,4 @@
-cd ~/storm-os
 
-cat << 'EOF' > README.md
 # ⚡ Storm OS — Custom Web OS
 
 An interactive, offline-capable Web OS named after **Storm 🐾**, built with a midnight-lightning glass aesthetic for iPhone, iPad, and desktop browsers.
@@ -15,5 +13,3 @@ An interactive, offline-capable Web OS named after **Storm 🐾**, built with a 
 ## 🚀 Setup
 Open your repository's **GitHub Pages** URL in Safari on iPhone or iPad and choose **Share → Add to Home Screen**.
 EOF
-
-git add README.md && git commit -m "Add README.md documenting Storm OS features" && git push
